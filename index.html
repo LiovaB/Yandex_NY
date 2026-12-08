@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>С Новым годом от нашей компании!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #111;
+  }
+
+  /* ---------- Фоновая картинка ---------- */
+  .bg-image {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* ---------- Анимация камина ---------- */
+  .fireplace-glow {
+    position: absolute;
+    /* Примерные координаты огня на твоей картинке (в процентах) */
+    top: 70%;
+    left: 71%;
+    width: 16%;
+    height: 16%;
+    z-index: 2;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 140, 0, 0.6) 0%, rgba(255, 69, 0, 0.3) 40%, transparent 70%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+    animation: fireFlicker 0.15s infinite alternate;
+  }
+
+  @keyframes fireFlicker {
+    0%   { transform: scale(1);    opacity: 0.8; }
+    50%  { transform: scale(1.05); opacity: 1;   }
+    100% { transform: scale(0.98); opacity: 0.7; }
+  }
+
+  /* ---------- Анимация огней на елке ---------- */
+  .tree-lights {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .twinkle-light {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 8px 3px rgba(255, 230, 150, 0.8);
+    opacity: 0;
+    animation: twinkle 2s infinite ease-in-out;
+  }
+  
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50%      { opacity: 1;   transform: scale(1.3); }
+  }
+
+  /* ---------- Снег на экране (визуальный эффект) ---------- */
+  .snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 500;
+    overflow: hidden;
+  }
+  .snowflake {
+    position: absolute;
+    top: -20px;
+    color: #fff;
+    animation: fall linear infinite;
+    user-select: none;
+    text-shadow: 0 0 5px rgba(255,255,255,0.8);
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  /* ---------- Заголовок ---------- */
+  .greeting-header {
+    position: fixed;
+    top: 3vh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .greeting-header h1 {
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.8), 0 0 20px rgba(255,215,0,0.4);
+  }
+  .greeting-header p {
+    margin-top: 8px;
+    color: rgba(255,255,255,0.85);
+    font-size: clamp(14px, 1.6vw, 18px);
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+  }
+
+  /* ---------- Шары (Логотипы) ---------- */
+  .ornaments-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+  
+  .ornament {
+    --size: clamp(45px, 6vmin, 70px);
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -2);
+    margin-top: calc(var(--size) / -2);
+    cursor: pointer;
+    transition: transform .25s cubic-bezier(.34,1.56,.64,1),
+                filter .25s, opacity .5s;
+    transform-origin: center;
+    z-index: 10;
+  }
+
+  /* Сам логотип в виде шара */
+  .ornament .ball {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%; /* Делаем круглым */
+    background-image: url('logo.jpg'); /* Название файла с логотипом */
+    background-size: cover;
+    background-position: center;
+    position: relative;
+    box-shadow: inset -6px -8px 16px rgba(0,0,0,0.6),
+                inset 4px 4px 10px rgba(255,255,255,0.5),
+                0 8px 15px rgba(0,0,0,0.6);
+    border: 2px solid rgba(255,255,255,0.2);
+  }
+
+  /* Блик для объема */
+  .ornament .ball::after {
+    content: '';
+    position: absolute;
+    top: 10%;
+    left: 15%;
+    width: 35%;
+    height: 35%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.8), transparent 60%);
+    filter: blur(1px);
+    pointer-events: none;
+  }
+
+  /* Крепление (веревочка) */
+  .ornament::before {
+    content: '';
+    position: absolute;
+    top: calc(var(--size) * -0.3);
+    left: 50%;
+    width: 2px;
+    height: calc(var(--size) * 0.3);
+    background: rgba(255, 255, 255, 0.6);
+    transform: translateX(-50%);
+    box-shadow: 0 0 4px rgba(0,0,0,0.5);
+  }
+
+  .ornament:hover {
+    transform: scale(1.2) rotate(-3deg);
+    filter: drop-shadow(0 0 25px rgba(255, 215, 0, 0.9)) brightness(1.1);
+    z-index: 20;
+  }
+
+  /* Выбранный / отключённые */
+  .ornament.picked {
+    animation: burst .7s cubic-bezier(.34,1.56,.64,1) forwards;
+    z-index: 30;
+  }
+  @keyframes burst {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.8); filter: brightness(2) drop-shadow(0 0 50px gold); }
+    100% { transform: scale(1.4); filter: brightness(1.5) drop-shadow(0 0 30px gold); }
+  }
+  .ornament.disabled {
+    pointer-events: none;
+    opacity: 0.15; /* Погасшие шары */
+    filter: grayscale(1);
+  }
+
+  /* ---------- Подсказка ---------- */
+  .hint {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: clamp(14px, 1.5vw, 18px);
+    font-weight: 600;
+    letter-spacing: .5px;
+    text-align: center;
+    z-index: 60;
+    pointer-events: none;
+    background: rgba(0,0,0,0.5);
+    padding: 10px 24px;
+    border-radius: 30px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255,255,255,0.2);
+    animation: pulse 2.2s ease-in-out infinite;
+    transition: opacity .4s;
+  }
+  .hint.hidden { animation: none; opacity: 0; }
+  @keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50%      { transform: translateX(-50%) scale(1.03); }
+  }
+
+  /* ---------- Оверлей и карточка ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 5, 0, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .4s;
+  }
+  .overlay.active { opacity: 1; pointer-events: auto; }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    padding: 40px 35px 35px;
+    text-align: center;
+    background: linear-gradient(160deg, #fffcf5 0%, #fdf5e6 100%);
+    border-radius: 24px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.8), 0 0 0 2px #d4af37 inset;
+    transform: scale(0.7) translateY(30px);
+    transition: transform .5s cubic-bezier(.34,1.56,.64,1);
+  }
+  .overlay.active .card { transform: scale(1) translateY(0); }
+
+  .card-decoration {
+    font-size: 50px;
+    line-height: 1;
+    margin-bottom: 10px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+
+  .card h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #5c3a21;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .wish {
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    margin-bottom: 25px;
+    font-size: clamp(18px, 2.5vw, 22px);
+    line-height: 1.6;
+    color: #333;
+    font-weight: 500;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Логотип в карточке */
+  .card-logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 25px;
+  }
+  .card-logo-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .card-logo-text {
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #8b7355;
+    font-weight: 700;
+  }
+
+  .btn {
+    position: relative;
+    z-index: 1;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: #fff;
+    padding: 15px 45px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #d4af37, #b8860b);
+    box-shadow: 0 10px 25px rgba(184,134,11,0.5);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover  { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(184,134,11,0.7); }
+  .btn:active { transform: translateY(0); }
+
+  /* ---------- Финальный экран ---------- */
+  .final {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 40%, rgba(80, 40, 0, 0.9), rgba(10, 5, 0, 0.98));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .9s;
+  }
+  .final.active { opacity: 1; pointer-events: auto; }
+
+  .final-emoji {
+    font-size: clamp(70px, 12vw, 110px);
+    margin-bottom: 20px;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .final h1 {
+    font-size: clamp(32px, 6vw, 60px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    color: #ffe066;
+    text-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+  }
+  .final p {
+    max-width: 600px;
+    font-size: clamp(18px, 2.6vw, 22px);
+    line-height: 1.7;
+    color: rgba(255,255,255,0.9);
+  }
+  .final-logo {
+    margin-top: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+  .final-logo img {
+    width: 80px;
+    height: 80px;
+    border-radius: 16px;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+  }
+  .final-logo span {
+    font-size: 14px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 30px 20px 25px; }
+    .fireplace-glow { width: 22%; left: 68%; top: 68%; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Фоновая картинка -->
+  <img src="bg.jpg" alt="Новогодний интерьер" class="bg-image">
+
+  <!-- Анимация огня в камине -->
+  <div class="fireplace-glow"></div>
+
+  <!-- Анимация огней на елке -->
+  <div class="tree-lights" id="treeLights"></div>
+
+  <!-- Снег -->
+  <div class="snow"></div>
+
+  <header class="greeting-header">
+    <h1>🎄 С Новым годом! 🎄</h1>
+    <p>Выберите один шар — и узнайте своё пожелание</p>
+  </header>
+
+  <div class="scene" id="treeContainer">
+    <div class="ornaments-layer" id="ornaments"></div>
+  </div>
+
+  <div class="hint" id="hint">Наведите на шарик и кликните, чтобы открыть пожелание ✨</div>
+
+  <!-- Карточка -->
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <div class="card-decoration" id="cardDeco">🎁</div>
+      <h2>Ваше пожелание</h2>
+      <div class="wish" id="wishText"></div>
+      
+      <div class="card-logo-container">
+        <img src="logo.jpg" alt="Logo" class="card-logo-img">
+        <div class="card-logo-text">Ваша компания</div>
+      </div>
+      
+      <button class="btn" id="closeBtn">Спасибо! 🎄</button>
+    </div>
+  </div>
+
+  <!-- Финальный экран -->
+  <div class="final" id="final">
+    <div class="final-emoji">🥂</div>
+    <h1>С Новым годом!</h1>
+    <p>Пусть новый год принесёт радость, тепло и исполнение желаний!</p>
+    <div class="final-logo">
+      <img src="logo.jpg" alt="Logo">
+      <span>ВАША КОМПАНИЯ · 2025</span>
+    </div>
+  </div>
+
+<script>
+/* ================= Снег ================= */
+(function makeSnow() {
+  const layer = document.querySelector('.snow');
+  const chars = ['❄', '❅', '❆', '•', '✧'];
+  for (let i = 0; i < 50; i++) {
+    const f = document.createElement('div');
+    f.className = 'snowflake';
+    f.textContent = chars[Math.floor(Math.random() * chars.length)];
+    f.style.left = Math.random() * 100 + '%';
+    f.style.fontSize = (8 + Math.random() * 15) + 'px';
+    f.style.animationDuration = (10 + Math.random() * 15) + 's';
+    f.style.animationDelay = (-Math.random() * 25) + 's';
+    f.style.opacity = 0.3 + Math.random() * 0.5;
+    layer.appendChild(f);
+  }
+})();
+
+/* ================= Огни на елке ================= */
+(function makeTreeLights() {
+  const layer = document.getElementById('treeLights');
+  // Координаты примерно в зоне кроны елки (в % от экрана)
+  // Елка находится слева, занимает примерно от 15% до 55% по ширине и от 10% до 80% по высоте
+  for (let i = 0; i < 80; i++) {
+    const light = document.createElement('div');
+    light.className = 'twinkle-light';
+    
+    // Генерируем точки в форме треугольника (елки)
+    const y = 15 + Math.random() * 65; 
+    // Чем ниже, тем шире елка
+    const maxWidth = (y - 10) * 0.6; 
+    const xOffset = (Math.random() - 0.5) * maxWidth;
+    const x = 35 + xOffset; 
+
+    light.style.left = x + '%';
+    light.style.top = y + '%';
+    light.style.animationDelay = (Math.random() * 2) + 's';
+    light.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+    
+    // Цвета огней
+    const colors = ['#ffe066', '#ff6b6b', '#74c0fc', '#63e6be'];
+    light.style.background = colors[i % colors.length];
+    light.style.boxShadow = `0 0 8px 3px ${colors[i % colors.length]}`;
+    
+    layer.appendChild(light);
+  }
+})();
+
+/* ================= Шары (Логотипы) ================= */
+// Координаты (x, y) в процентах, чтобы шары висели на ветках твоей елки
+const ornamentsData = [
+  { x: 38, y: 22, wish: 'Пусть новый год принесёт вдохновение, лёгкие задачи и щедрые премии!' },
+  { x: 28, y: 35, wish: 'Желаю, чтобы все дедлайны сдвигались только в вашу пользу 🎁' },
+  { x: 43, y: 38, wish: 'Пусть в новом году будет больше поводов для улыбок, чем для отчётов!' },
+  { x: 25, y: 48, wish: 'Счастья, здоровья и отпуска без «ещё одного созвона»!' },
+  { x: 38, y: 52, wish: 'Пусть удача будет вашим самым надёжным коллегой!' },
+  { x: 48, y: 55, wish: 'Желаю новых побед, интересных проектов и тёплых встреч!' },
+  { x: 20, y: 62, wish: 'Пусть дома будет уютно, а на работе — тепло и по-дружески!' },
+  { x: 33, y: 65, wish: 'Пусть каждый день нового года будет как подарок под ёлкой — с сюрпризом!' },
+  { x: 45, y: 68, wish: 'Желаю, чтобы кофе всегда был горячим, а встречи — продуктивными ☕' },
+  { x: 26, y: 76, wish: 'Пусть ваши идеи взлетают выше звёзд, а планы — сбываются!' },
+  { x: 40, y: 78, wish: 'Счастья вам и вашим близким! Пусть год будет волшебным ✨' }
+];
+
+const decoVariants = ['🎁', '✨', '🌟', '🎉', '❄️'];
+
+(function buildOrnaments() {
+  const layer = document.getElementById('ornaments');
+
+  ornamentsData.forEach((data, i) => {
+    const el = document.createElement('div');
+    el.className = 'ornament';
+    el.style.left = data.x + '%';
+    el.style.top  = data.y + '%';
+    el.dataset.index = i;
+
+    const ball = document.createElement('div');
+    ball.className = 'ball';
+    el.appendChild(ball);
+
+    el.addEventListener('click', () => pickOrnament(el, data, i));
+    layer.appendChild(el);
+  });
+})();
+
+/* ================= Логика выбора ================= */
+let picked = false;
+
+const overlay   = document.getElementById('overlay');
+const wishText  = document.getElementById('wishText');
+const cardDeco  = document.getElementById('cardDeco');
+const hint      = document.getElementById('hint');
+const closeBtn  = document.getElementById('closeBtn');
+const finalEl   = document.getElementById('final');
+const scene     = document.querySelector('.scene');
+const header    = document.querySelector('.greeting-header');
+
+function pickOrnament(el, data, index) {
+  if (picked) return;
+  picked = true;
+
+  // Подсветить выбранный и погасить остальные
+  document.querySelectorAll('.ornament').forEach(o => {
+    if (o === el) o.classList.add('picked');
+    else          o.classList.add('disabled');
+  });
+
+  hint.classList.add('hidden');
+
+  // Показать карточку с задержкой
+  setTimeout(() => {
+    wishText.textContent = data.wish;
+    cardDeco.textContent = decoVariants[index % decoVariants.length];
+    overlay.classList.add('active');
+  }, 300);
+}
+
+closeBtn.addEventListener('click', () => {
+  overlay.classList.remove('active');
+
+  setTimeout(() => {
+    // Плавно убрать сцену и показать финал
+    scene.style.transition  = 'opacity 1s';
+    header.style.transition = 'opacity 1s';
+    scene.style.opacity  = '0';
+    header.style.opacity = '0';
+
+    finalEl.classList.add('active');
+  }, 400);
+});
+</script>
+</body>
+</html>
